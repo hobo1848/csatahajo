@@ -38,7 +38,13 @@ function initState(): GameState {
     hoverCell: null,
     shots: { you: [], cpu: [] },
     scores: { you: 0, cpu: 0 },
+    // salvoQueue: shots the current player has left this turn.
+    // Classic = always 1 (more if the shot was a hit). Salvo = living-ships count.
     salvoQueue: 1,
+    // cpuShotsFiredThisTurn / cpuShotsAllowedThisTurn track the CPU's multi-shot
+    // turns without needing a separate "CPU turn started" action. The App effect
+    // re-fires whenever shots.cpu.length changes; the reducer decides when turn ends
+    // by comparing fired vs allowed. Infinity = classic (ends on miss, not count).
     cpuShotsFiredThisTurn: 0,
     cpuShotsAllowedThisTurn: Infinity,
     ai: { mode: 'hunt', hits: [] },
@@ -285,9 +291,10 @@ function reducer(state: GameState, action: Action): GameState {
       const stickyText = hit
         ? (sunkShipId ? 'A CPU süllyesztett!' : 'CPU talált!')
         : state.stickyText
-      const stickySub = hit
-        ? (sunkShipId ? newShips.find(s => s.id === sunkShipId)!.name.toLowerCase() : '')
-        : state.stickySub
+      const sunkShipName = sunkShipId
+        ? (newShips.find(s => s.id === sunkShipId)?.name ?? '')
+        : ''
+      const stickySub = hit ? sunkShipName.toLowerCase() : state.stickySub
 
       const winner = checkEnd(newShips, state.enemyShips)
       if (winner) {

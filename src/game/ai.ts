@@ -2,6 +2,18 @@ import { N } from '../tokens'
 import { Board, GameState, PlacedShip } from './types'
 import { computeProbability } from './probability'
 
+/**
+ * Choose the CPU's next shot.
+ *
+ * Two modes:
+ *   Hunt   — no known unsunk hits; use a probability map over legal placements
+ *            of remaining ships. Difficulty scales: easy = random, medium =
+ *            weighted top-25%, hard = argmax.
+ *   Target — there are unsunk hits on the board; extend along the known axis
+ *            (if ≥2 aligned hits) or probe orthogonal neighbours (1 hit).
+ *            Switches back to Hunt automatically when the last unsunk hit is
+ *            cleared (ship sunk and hits removed from ai.hits).
+ */
 export function chooseCpuShot(state: GameState): { r: number; c: number } {
   const { own, ownShips, ai, difficulty } = state
 

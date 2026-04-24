@@ -53,9 +53,11 @@ export default function Board({
 
   function svgToCell(e: React.MouseEvent): [number, number] | null {
     if (!svgEl) return null
+    const ctm = svgEl.getScreenCTM()
+    if (!ctm) return null          // SVG not yet laid out or detached from DOM
     const pt = svgEl.createSVGPoint()
     pt.x = e.clientX; pt.y = e.clientY
-    const local = pt.matrixTransform(svgEl.getScreenCTM()!.inverse())
+    const local = pt.matrixTransform(ctm.inverse())
     const c = Math.floor((local.x - COORD_PAD) / CELL_PX)
     const r = Math.floor((local.y - COORD_PAD) / CELL_PX)
     if (r < 0 || c < 0 || r >= N || c >= N) return null

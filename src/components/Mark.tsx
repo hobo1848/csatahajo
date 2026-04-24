@@ -48,6 +48,10 @@ const Mark = memo(function Mark({ r, c, hit }: Props) {
             p.style.strokeDashoffset = String(len)
             p.style.transition =
               `stroke-dashoffset ${TIMINGS.markDraw}ms cubic-bezier(.55,.2,.3,1) ${i * TIMINGS.markStagger}ms`
+            // Double-RAF: first frame lets the browser "see" dashoffset=len,
+            // second frame applies the transition target so CSS can animate it.
+            // A single RAF is not reliable — the browser may batch and skip the
+            // initial painted state, jumping straight to dashoffset=0.
             requestAnimationFrame(() => requestAnimationFrame(() => {
               p.style.strokeDashoffset = '0'
             }))
